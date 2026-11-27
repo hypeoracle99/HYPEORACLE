@@ -8,7 +8,7 @@ import {
   ActivityIndicator,
   Alert,
 } from 'react-native';
-import { client, INSFORGE_CONFIG } from '../lib/insforge';
+import { client, INSFORGE_CONFIG, FUNCTIONS_BASE_URL } from '../lib/insforge';
 import { DePINIdentity } from '../lib/secure-store';
 import { Award, ShieldCheck, RefreshCw, Layers, ExternalLink } from 'lucide-react-native';
 import nacl from 'tweetnacl';
@@ -141,7 +141,7 @@ export function SoulprintScreen({ identity }: SoulprintScreenProps) {
     setMinting(true);
     try {
       // Trigger Deno Edge Function
-      const res = await fetch('https://9s8ct2b5.functions.insforge.app/mint-soulprint-nft', {
+      const res = await fetch(`${FUNCTIONS_BASE_URL}/mint-soulprint-nft`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

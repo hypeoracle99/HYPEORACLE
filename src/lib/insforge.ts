@@ -1,44 +1,143 @@
-import { createClient } from "@insforge/sdk";
+import { createClient } from "@supabase/supabase-js";
 
-let serverClient: ReturnType<typeof createClient> | null = null;
-let serverClientConfig: { baseUrl: string; anonKey: string } | null = null;
+export const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://aknoetevdsntxwpkdfuh.supabase.co";
+export const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "sb_publishable_XJVHzMm9-auNPh_DqeCn-w_C4siXtLq";
+export const SUPABASE_SECRET_KEY = process.env.SUPABASE_SECRET_KEY || "";
 
-function getInsforgeConfig() {
-  const baseUrl = "https://9s8ct2b5.us-east.insforge.app";
-  const anonKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3OC0xMjM0LTU2NzgtOTBhYi1jZGVmMTIzNDU2NzgiLCJlbWFpbCI6ImFub25AaW5zZm9yZ2UuY29tIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYwNDEzNjl9.Cm7dzmsTq0k1LYT2n9R-S2LgnRBG1vOTsZoJ9R8DNXY";
+export const INSFORGE_CONFIG = {
+  baseUrl: SUPABASE_URL,
+  anonKey: SUPABASE_ANON_KEY,
+};
 
-  if (!baseUrl || !anonKey) {
-    throw new Error(
-      "Missing InsForge configuration. Set NEXT_PUBLIC_INSFORGE_URL and NEXT_PUBLIC_INSFORGE_ANON_KEY.",
-    );
-  }
+let serverClient: any = null;
 
-  return { baseUrl, anonKey };
-}
+export function createInsforgeServerClient(options?: { accessToken?: string; useSecretKey?: boolean }) {
+  const key = options?.useSecretKey ? SUPABASE_SECRET_KEY : SUPABASE_ANON_KEY;
+  const supabase = createClient(SUPABASE_URL, key, {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+    },
+    global: {
+      headers: options?.accessToken ? { Authorization: `Bearer ${options.accessToken}` } : {},
+    },
+  });
 
-export function createInsforgeServerClient(options?: { accessToken?: string }) {
-  const { baseUrl, anonKey } = getInsforgeConfig();
+  const authAdapter = {
+    ...supabase.auth,
+    signInWithPassword: async ({ email, password }: any) => {
+      const res = await supabase.auth.signInWithPassword({ email, password });
+      return {
+        data: {
+          accessToken: res.data?.session?.access_token,
+          refreshToken: res.data?.session?.refresh_token,
+          user: res.data?.user,
+        },
+        error: res.error ? { message: res.error.message, statusCode: res.error.status } : null,
+      };
+    },
+    signUp: async ({ email, password, name }: any) => {
+      const res = await supabase.auth.signUp({
+        email,
+        password,
+        options: { data: { name } },
+      });
+      return {
+        data: {
+          user: res.data?.user,
+          accessToken: res.data?.session?.access_token,
+          refreshToken: res.data?.session?.refresh_token,
+          requireEmailVerification: !res.data?.session,
+        },
+        error: res.error ? { message: res.error.message } : null,
+      };
+    },
+    verifyEmail: async ({ email, otp }: any) => {
+      const res = await supabase.auth.verifyOtp({ email, token: otp, type: "signup" });
+      return {
+        data: {
+          accessToken: res.data?.session?.access_token,
+          refreshToken: res.data?.session?.refresh_token,
+        },
+        error: res.error ? { message: res.error.message } : null,
+      };
+    },
+    resendVerificationEmail: async ({ email }: any) => {
+      return await supabase.auth.resend({ type: "signup", email });
+    },
+    sendResetPasswordEmail: async ({ email }: any) => {
+      return await supabase.auth.resetPasswordForEmail(email);
+    },
+    exchangeResetPasswordToken: async ({ email, code }: any) => {
+      const res = await supabase.auth.verifyOtp({ email, token: code, type: "recovery" });
+      return {
+        data: { token: res.data?.session?.access_token },
+        error: res.error ? { message: res.error.message } : null,
+      };
+    },
+    resetPassword: async ({ newPassword }: any) => {
+      const res = await supabase.auth.updateUser({ password: newPassword });
+      return { error: res.error ? { message: res.error.message } : null };
+    },
+    signInWithOAuth: async (opts: any) => {
+      const res = await supabase.auth.signInWithOAuth({
+        provider: opts.provider,
+        options: { redirectTo: opts.redirectTo },
+      });
+      return {
+        data: { url: res.data?.url, codeVerifier: undefined },
+        error: res.error ? { message: res.error.message } : null,
+      };
+    },
+    exchangeOAuthCode: async (code: string) => {
+      const res = await supabase.auth.exchangeCodeForSession(code);
+      return {
+        data: {
+          accessToken: res.data?.session?.access_token,
+          refreshToken: res.data?.session?.refresh_token,
+        },
+        error: res.error ? { message: res.error.message } : null,
+      };
+    },
+    signOut: async () => {
+      return await supabase.auth.signOut();
+    },
+    getCurrentUser: async () => {
+      const res = await supabase.auth.getUser(options?.accessToken);
+      return {
+        data: { user: res.data?.user },
+        error: res.error ? { message: res.error.message } : null,
+      };
+    },
+    refreshSession: async ({ refreshToken }: any) => {
+      const res = await supabase.auth.refreshSession({ refresh_token: refreshToken });
+      return {
+        data: {
+          user: res.data?.user,
+          accessToken: res.data?.session?.access_token,
+          refreshToken: res.data?.session?.refresh_token,
+        },
+        error: res.error ? { message: res.error.message } : null,
+      };
+    },
+  };
 
-  return createClient({
-    baseUrl,
-    anonKey,
-    isServerMode: true,
-    ...(options?.accessToken ? { edgeFunctionToken: options.accessToken } : {}),
+  return new Proxy(supabase, {
+    get(target: any, prop: string | symbol, receiver: any) {
+      if (prop === "database") {
+        return target;
+      }
+      if (prop === "auth") {
+        return authAdapter;
+      }
+      return Reflect.get(target, prop, receiver);
+    },
   });
 }
 
 export function getInsforgeServerClient() {
-  const config = getInsforgeConfig();
-
-  if (
-    !serverClient ||
-    !serverClientConfig ||
-    serverClientConfig.baseUrl !== config.baseUrl ||
-    serverClientConfig.anonKey !== config.anonKey
-  ) {
-    serverClient = createInsforgeServerClient();
-    serverClientConfig = config;
+  if (!serverClient) {
+    serverClient = createInsforgeServerClient({ useSecretKey: true });
   }
-
   return serverClient;
 }

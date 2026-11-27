@@ -14,7 +14,7 @@ import {
 } from 'react-native';
 import Svg, { Polyline, Line, Path, Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
 import { Connection, PublicKey, Transaction, SystemProgram, Keypair, sendAndConfirmTransaction } from '@solana/web3.js';
-import { client } from '../lib/insforge';
+import { client, FUNCTIONS_BASE_URL } from '../lib/insforge';
 import { DePINIdentity } from '../lib/secure-store';
 import { THEME } from '../lib/theme';
 import { TrendingUp, Zap, Clock, Coins, CheckCircle, ArrowUpRight } from 'lucide-react-native';
@@ -336,7 +336,7 @@ export function PredictScreen({ identity }: PredictScreenProps) {
     if (!identity) return;
     setSubmitting(true);
     try {
-      const res = await fetch('https://9s8ct2b5.functions.insforge.app/claim-prediction-payout', {
+      const res = await fetch(`${FUNCTIONS_BASE_URL}/claim-prediction-payout`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

@@ -69,4 +69,10 @@ soulprint-nft.md
 # android builds
 *.apk
 **/*.apk
+*.aab
+**/*.aab
+
+# local database backups
+backup_insforge_*
+insforge_metadata.json
 

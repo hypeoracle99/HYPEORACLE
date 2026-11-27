@@ -151,7 +151,7 @@ export async function getOAuthUrl(provider: string): Promise<{ url: string } | {
     return { error: "Missing NEXT_PUBLIC_APP_URL." };
   }
 
-  type OAuthProvider = Parameters<typeof insforge.auth.signInWithOAuth>[0]["provider"];
+  type OAuthProvider = string;
 
   const { data, error } = await insforge.auth.signInWithOAuth({
     provider: provider as OAuthProvider,

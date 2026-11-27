@@ -38,7 +38,7 @@ export async function fetchLiveTokenVibes(): Promise<TokenVibe[]> {
     client.database
       .from('vibe_scores')
       .select('token_mint, score, contributor_count')
-      .then(res => res.data || [])
+      .then((res: any) => res.data || [])
   ]);
 
   // Index DexScreener pairs by token mint

@@ -13,7 +13,7 @@ import {
 import { Connection, PublicKey, Transaction, Keypair } from '@solana/web3.js';
 import { getAssociatedTokenAddress, createTransferInstruction } from '@solana/spl-token';
 import bs58 from 'bs58';
-import { client } from '../lib/insforge';
+import { client, FUNCTIONS_BASE_URL } from '../lib/insforge';
 import { DePINIdentity } from '../lib/secure-store';
 import { Coins, Zap, TrendingUp, ShieldCheck, Landmark, RotateCcw, AlertTriangle, Award, Flame, Cpu, ArrowUpRight } from 'lucide-react-native';
 
@@ -78,7 +78,7 @@ export function StakeScreen({ identity }: StakeScreenProps) {
     if (!identity) return;
     setClaiming(true);
     try {
-      const res = await fetch('https://9s8ct2b5.functions.insforge.app/claim-staking-rewards', {
+      const res = await fetch(`${FUNCTIONS_BASE_URL}/claim-staking-rewards`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ user_pubkey: identity.publicKey })
@@ -140,7 +140,7 @@ export function StakeScreen({ identity }: StakeScreenProps) {
       const signature = await connection.sendRawTransaction(serializedTx);
       
       // 3. Confirm transfer and register with InsForge stake ledger
-      const res = await fetch('https://9s8ct2b5.functions.insforge.app/stake-hype', {
+      const res = await fetch(`${FUNCTIONS_BASE_URL}/stake-hype`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -172,7 +172,7 @@ export function StakeScreen({ identity }: StakeScreenProps) {
     if (!identity || !unstakeAmount) return;
     setUnstakingStatus('loading');
     try {
-      const res = await fetch('https://9s8ct2b5.functions.insforge.app/unstake-hype', {
+      const res = await fetch(`${FUNCTIONS_BASE_URL}/unstake-hype`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

@@ -11,7 +11,7 @@ import {
   RefreshControl,
   Linking,
 } from 'react-native';
-import { client } from '../lib/insforge';
+import { client, FUNCTIONS_BASE_URL } from '../lib/insforge';
 import { DePINIdentity } from '../lib/secure-store';
 import {
   Coins,
@@ -159,7 +159,7 @@ export function EarningsScreen({ identity }: EarningsScreenProps) {
     setClaimResult(null);
 
     try {
-      const res = await fetch('https://9s8ct2b5.functions.insforge.app/claim-fees', {
+      const res = await fetch(`${FUNCTIONS_BASE_URL}/claim-fees`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ user_pubkey: identity.publicKey }),

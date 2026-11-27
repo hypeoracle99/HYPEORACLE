@@ -95,7 +95,7 @@ export default function StakePage() {
     if (!publicKey) return
     setClaiming(true)
     try {
-      const res = await fetch(`https://9s8ct2b5.functions.insforge.app/claim-staking-rewards`, {
+      const res = await fetch(`/api/functions/claim-staking-rewards`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ user_pubkey: publicKey.toBase58() })
@@ -144,7 +144,7 @@ export default function StakePage() {
       const signature = await sendTransaction(transaction, connection);
       console.log("Stake TX sent:", signature);
       
-      const res = await fetch(`https://9s8ct2b5.functions.insforge.app/stake-hype`, {
+      const res = await fetch(`/api/functions/stake-hype`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -174,7 +174,7 @@ export default function StakePage() {
     setUnstakingStatus('loading')
     try {
       // Unstaking is handled by the backend because it needs the Vault's Private Key
-      const res = await fetch(`https://9s8ct2b5.functions.insforge.app/unstake-hype`, {
+      const res = await fetch(`/api/functions/unstake-hype`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

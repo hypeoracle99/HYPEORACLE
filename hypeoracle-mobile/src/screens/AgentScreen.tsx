@@ -10,7 +10,7 @@ import {
   Dimensions,
 } from 'react-native';
 import Slider from '@react-native-community/slider';
-import { client } from '../lib/insforge';
+import { client, FUNCTIONS_BASE_URL } from '../lib/insforge';
 import { DePINIdentity } from '../lib/secure-store';
 import { BrainCircuit, Activity, Target, ShieldAlert, Sparkles, Lock, Unlock, Eye, EyeOff } from 'lucide-react-native';
 
@@ -83,7 +83,7 @@ export function AgentScreen({ identity }: AgentScreenProps) {
     if (!identity) return;
     setTraining(true);
     try {
-      const res = await fetch('https://9s8ct2b5.functions.insforge.app/train-personal-agent', {
+      const res = await fetch(`${FUNCTIONS_BASE_URL}/train-personal-agent`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ user_pubkey: identity.publicKey })
